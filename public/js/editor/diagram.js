@@ -4,12 +4,17 @@ import {useEffect} from 'https://esm.sh/preact/hooks';
 
 const html = htm.bind(h);
 
+const getImageMimeType = (imageFormat) => {
+    return imageFormat === 'svg' ? 'image/svg+xml' : 'image/x-png';
+};
+
 export function Diagram({document, onOpenFrame, mcAccessToken}) {
     let image = '';
     if (document.documentID) {
+        const imageSrc = `data:${getImageMimeType(document.imageFormat)};base64,${document.diagramImage}`;
         image = html`
             <div class="image">
-                <img src="data:image/x-png;base64, ${document.diagramImage}" alt="${document.title}"/>
+                <img src="${imageSrc}" alt="${document.title}"/>
             </div>`;
     }
 

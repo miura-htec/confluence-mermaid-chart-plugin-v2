@@ -39,6 +39,7 @@ export function Form({ mcAccessToken, user, onLogout }) {
     setIsSaving(true);
     
     const { diagramImage, ...saveData } = dataRef.current;
+    const imageFormat = saveData.imageFormat || "png";
     const macroParams = {
       documentID: saveData.documentID,
       projectID: saveData.projectID,
@@ -46,7 +47,8 @@ export function Form({ mcAccessToken, user, onLogout }) {
       minor: saveData.minor,
       caption: saveData.caption,
       diagramCode: saveData.diagramCode,
-      size: saveData.size
+      size: saveData.size,
+      imageFormat
     };
     
     try {
@@ -54,9 +56,9 @@ export function Form({ mcAccessToken, user, onLogout }) {
         window.AP.dialog.getButton("submit").hide();
       }
       
-      // Both diagramImage and saveData.diagramCode contain base64-encoded image  data
+      // Compress only raster images. SVG bodies should stay as-is.
       let bodyDataToSave = diagramImage;
-      if (diagramImage && diagramImage.length > 0) {
+      if (imageFormat !== "svg" && diagramImage && diagramImage.length > 0) {
         const macroParamsSize = calculateDataSize(macroParams);
         const bodyDataSize = calculateDataSize(diagramImage);
         const totalSize = macroParamsSize + bodyDataSize;
@@ -151,6 +153,7 @@ window.AP.confluence.getMacroBody((macroBody) => {
           const saveDataWithDefaults = {
             caption: e.data.data.caption || "",
             size: e.data.data.size || "Medium",
+            imageFormat: e.data.data.imageFormat || "png",
             ...e.data.data
           };
           setData((prev) => ({ ...prev, ...saveDataWithDefaults }));

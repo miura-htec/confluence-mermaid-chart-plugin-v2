@@ -16,15 +16,26 @@
 <script type="module">
     import {IMAGE_SIZES} from '/js/constatnts.js';
     const imageContainer = document.getElementById('image');
-    AP.confluence.getMacroBody((macroBody) => {
-        const img = document.createElement("img")
-        img.src = 'data:image/x-png;base64, ' + macroBody;
-        imageContainer.appendChild(img);
-    });
+    const getImageMimeType = (imageFormat) => {
+        return imageFormat === 'svg' ? 'image/svg+xml' : 'image/x-png';
+    };
+
     AP.confluence.getMacroData(async (data) => {
         if (data.caption) {
             document.getElementById('caption').innerText = data.caption;
         }
         imageContainer.style.width = `${IMAGE_SIZES[data.size || "small"].width}px`;
+
+        AP.confluence.getMacroBody((macroBody) => {
+            if (!macroBody) {
+                return;
+            }
+
+            imageContainer.innerHTML = '';
+            const img = document.createElement("img");
+            img.src = `data:${getImageMimeType(data.imageFormat)};base64,${macroBody}`;
+            img.alt = data.caption || 'Mermaid chart diagram';
+            imageContainer.appendChild(img);
+        });
     });
 </script>

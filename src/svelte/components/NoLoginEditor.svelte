@@ -1,7 +1,7 @@
 <script>
   import { onMount, createEventDispatcher } from 'svelte';
   import mermaidModule from '@mermaid-chart/mermaid';
-  import { generatePngFromMermaid } from '../utils/exportUtils.js';
+  import { getBase64SVG } from '../utils/exportUtils.js';
   import Card from './Card.svelte';
   import Editor from './Editor.svelte';
   import View from './View.svelte';
@@ -182,17 +182,18 @@
       if (!renderResult || !renderResult.svg) {
         throw new Error("Failed to render diagram");
       }
-      const pngBase64 = await generatePngFromMermaid(renderResult, '#ffffff', size);
+      const svgBase64 = await getBase64SVG(renderResult, '#ffffff');
       const macroParams = {
         diagramCode: currentCode,
         size: size,
         caption: caption || '',
         theme: theme || 'default',
         diagramType: 'mermaid',
+        imageFormat: 'svg',
         lastEdited: new Date().toISOString(),
         isEditable: true
       };
-      await window.AP.confluence.saveMacro(macroParams, pngBase64);
+      await window.AP.confluence.saveMacro(macroParams, svgBase64);
       
       await new Promise(resolve => setTimeout(resolve, 800));
       window.AP.confluence.closeMacroEditor();
@@ -404,4 +405,3 @@
     aria-label="Close theme dropdown">
   </div>
 {/if}
-
